@@ -27,7 +27,6 @@ import urllib.parse
 
 SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
 ENSURE_FILE = os.path.join(SCRIPT_DIR, "cipd_client.ensure")
-BASE_PKGNAME = "infra/tools/cipd/"
 
 INFRA_REPO_URL = "https://chromium.googlesource.com/a/infra/infra"
 LUCI_REPO_URL = "https://chromium.googlesource.com/a/infra/luci/luci-go"
@@ -194,13 +193,17 @@ def select_commit(arg_commit: str | None, commits: Sequence[CommitInfo]) -> str:
     sys.exit(1)
 
   sys.stderr.write("Recent commits in infra.git updating luci:\n\n")
-  for idx, info in enumerate(commits[:10]):
+  for idx, info in enumerate(commits[:5]):
     sys.stderr.write(f"[{idx + 1}] {info.commit_hash[:12]}\n{info.summary}\n\n")
 
   if sys.stdin.isatty():
     sys.stderr.write("Select a commit number or hash [1]: ")
     sys.stderr.flush()
-    choice = sys.stdin.readline().strip()
+    try:
+      choice = sys.stdin.readline().strip()
+    except KeyboardInterrupt:
+      sys.stderr.write("\nAborted during commit selection.")
+      sys.exit(1)
     if choice.isdigit() and 1 <= int(choice) <= len(commits[:10]):
       return commits[int(choice) - 1].commit_hash
     elif choice:
@@ -210,22 +213,22 @@ def select_commit(arg_commit: str | None, commits: Sequence[CommitInfo]) -> str:
 
 
 def check_cipd_resolve(commit_hash: str) -> bool:
-  res = subprocess.run(
-      [
-          "cipd",
-          "resolve",
-          BASE_PKGNAME,
-          "-version",
-          f"git_revision:{commit_hash}",
-      ],
-      stdout=subprocess.PIPE,
-      stderr=subprocess.PIPE,
-      text=True,
-  )
-  if res.returncode != 0:
-    return False
-  output = res.stdout
-  return "linux-amd64" in output and "mac-amd64" in output
+  for platform in ("linux-amd64", "mac-amd64"):
+    res = subprocess.run(
+        [
+            "cipd",
+            "resolve",
+            f"infra/tools/cipd/{platform}",
+            "-version",
+            f"git_revision:{commit_hash}",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    if res.returncode != 0:
+      return False
+  return True
 
 
 def find_nearest_fully_built(
