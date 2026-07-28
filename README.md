@@ -1,19 +1,27 @@
-This directory contains prebuilt binaries of [CIPD](https://chromium.googlesource.com/infra/luci/luci-go/+/main/cipd/README.md) which are used by Soong.
+This directory contains prebuilt binaries of
+[CIPD](https://chromium.googlesource.com/infra/luci/luci-go/+/main/cipd/README.md)
+which are used by Soong.
 
-Process for updating the prebuilts:
+## Updating Prebuilts
 
-1. Choose a `git_revision` to update to. You can either take the revision from the [latest build](https://chrome-infra-packages.appspot.com/p/infra/tools/cipd/linux-amd64/+/latest) of CIPD or choose one from https://source.chromium.org/chromium/infra/infra_superproject . Note that changes to the `luci-go` repository are rolled into `infra` by the Skia Autoroller, and the CIPD package tags will correspond to the revision in the `infra` repo.
+Run `pull.py` to update CIPD prebuilts:
 
-1. Update the `cipd_client.ensure` file in this directory with the new tag value. All of the platforms should be updated to the same `git_revision` for consistency.
+```bash
+# Interactively select from recent infra.git commits
+./pull.py
 
-1. Update `cipd_client.versions` by running
-   ```
-   $ cipd ensure-file-resolve -ensure-file - < cipd_client.ensure
-   ```
+# Or specify a target infra.git revision directly
+./pull.py <git_revision>
+```
 
-1. Update the binaries by running
-   ```
-   $ cipd export -root . -ensure-file cipd_client.ensure
-   ```
+The script will:
 
-1. Commit the change to git. If new platforms were added, make sure to `git add` the new files.
+1.  Fetch recent `infra.git` commits which rolled `luci-go`.
+2.  Validate that prebuilt packages exist for `linux-amd64` and `mac-amd64` via
+    `cipd resolve` (advancing towards HEAD if prebuilts are missing). This is
+    useful in case the roll CL failed the build for some reason on one of the
+    affected platforms.
+3.  Print a gitiles changelog of commits in `luci-go` that modified the `cipd/`
+    directory for CL description copypasta.
+4.  Update `cipd_client.ensure`, run `cipd ensure-file-resolve`, and `cipd
+    export` to update the versions and binaries.
