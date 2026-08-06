@@ -2,9 +2,9 @@
 # Do not modify manually. All changes will be overwritten.
 
 infra/tools/cipd/linux-amd64
-	git_revision:de24faf21b953ffe46dd29ef36b8935d6940a513
-	IMCzFRTNoaEEelULoBKttfzy0FOXbiSgtqC_AiSJfu0C
+	git_revision:58bbad7b3ee46a273ce42a5d840c2b72c19f2bd4
+	ykzeT89JxAdErRp2ag5Uiz46JbHmqIzlM2PiO5qpT5gC
 
 infra/tools/cipd/mac-amd64
-	git_revision:de24faf21b953ffe46dd29ef36b8935d6940a513
-	cmuEmmwU0tf4UsQo_LIDaknJhYTvWlHtSsN3tN6sOGAC
+	git_revision:58bbad7b3ee46a273ce42a5d840c2b72c19f2bd4
+	Zy8b9Vqlb-g2fEJQ1zpd4tfeDh2O-li7c3_S2F2khaoC
