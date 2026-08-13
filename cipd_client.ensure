@@ -6,7 +6,7 @@
 $ResolvedVersions cipd_client.versions
 
 @subdir linux-x86
-infra/tools/cipd/linux-amd64 git_revision:58bbad7b3ee46a273ce42a5d840c2b72c19f2bd4
+infra/tools/cipd/linux-amd64 git_revision:c4a2dfb394df90bc79239bb22f65ae4337ececb2
 
 @subdir darwin-x86
-infra/tools/cipd/mac-amd64 git_revision:58bbad7b3ee46a273ce42a5d840c2b72c19f2bd4
+infra/tools/cipd/mac-amd64 git_revision:c4a2dfb394df90bc79239bb22f65ae4337ececb2
